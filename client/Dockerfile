@@ -1,12 +1,12 @@
-FROM node:24.22.2-alpine AS build
+FROM node:24.23.0-alpine AS build
 
-RUN npm install --global npm@11.21.1
+RUN npm install --global npm@11.21.3
 
 WORKDIR /app
 
 COPY package*.json .npmrc ./
 
-RUN npm ci
+RUN npm ci --no-audit
 
 COPY . .
 

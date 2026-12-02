@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Setup npm
-        run: npm install --global npm@11.21.1
+        run: npm install --global npm@11.21.3
 
       - name: Install repository tooling
         run: npm ci --ignore-scripts
@@ -59,7 +59,7 @@ jobs:
           cache-dependency-path: server/package-lock.json
 
       - name: Setup npm
-        run: npm install --global npm@11.21.1
+        run: npm install --global npm@11.21.3
 
       - name: Install dependencies
         run: npm ci
@@ -106,7 +106,7 @@ jobs:
           cache-dependency-path: client/package-lock.json
 
       - name: Setup npm
-        run: npm install --global npm@11.21.1
+        run: npm install --global npm@11.21.3
 
       - name: Install dependencies
         run: npm ci

@@ -147,8 +147,8 @@ UA/EN. Scroll-area має окремий тонкий scrollbar, плавну п
 
 | Технологія      | Версія | Призначення                           |
 | --------------- | ------ | ------------------------------------- |
-| Node.js         | 24.21  | Runtime                               |
-| npm             | 11.21  | Package manager                       |
+| Node.js         | 24.23.0 | Runtime                              |
+| npm             | 11.21.3 | Package manager                      |
 | NestJS          | 11     | Framework (модулі, DI, guards, pipes) |
 | TypeScript      | 6      | Типізація                             |
 | Passport.js     | —      | Стратегія JWT-аутентифікації          |
@@ -1533,7 +1533,7 @@ parameters. These restrictions complement, but do not replace, patched Multer.
 online_campus/
 ├── docker-compose.yml
 ├── README.md
-├── .nvmrc                    # Node.js 24.22.2 LTS для локальної розробки та CI
+├── .nvmrc                    # Node.js 24.23.0 LTS для локальної розробки та CI
 ├── .npmrc                    # npm policy: engine-strict, save-exact, lockfile
 ├── package.json              # root tooling: Husky Git hooks
 ├── package-lock.json
@@ -1854,7 +1854,7 @@ staging або production: demo-користувачі мають відомий
 контейнерів:
 
 ```bash
-docker compose exec -e SEED_DEMO_DATA=true server npm run seed:demo
+docker compose exec -e SEED_DEMO_DATA=true server node dist/seed-data/run-demo-seed.js
 ```
 
 Явний `-e` важливий, якщо `.env` містить `SEED_DEMO_DATA=false`: у Docker
@@ -1867,7 +1867,7 @@ seed-команда. Після seed можна увійти на `http://localh
 ```bash
 # один раз після clone / pull
 nvm use
-npm --version # підтримується npm >=11.21.1 <12; baseline 11.21.1
+npm --version # підтримується npm >=11.21.3 <12; baseline 11.21.3
 npm ci
 cd server && npm ci
 cd ../client && npm ci
@@ -2082,7 +2082,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: package-lock.json
-      - run: npm install --global npm@11.21.1
+      - run: npm install --global npm@11.21.3
       - run: npm ci --ignore-scripts
       - run: npm audit --include=dev --audit-level=moderate
 
@@ -2100,7 +2100,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - run: npm install --global npm@11.21.1
+      - run: npm install --global npm@11.21.3
       - run: npm ci
       - run: npm audit --include=dev --audit-level=moderate
       - run: npm audit --omit=dev --audit-level=moderate
@@ -2124,7 +2124,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: client/package-lock.json
-      - run: npm install --global npm@11.21.1
+      - run: npm install --global npm@11.21.3
       - run: npm ci
       - run: npm audit --include=dev --audit-level=moderate
       - run: npm audit --omit=dev --audit-level=moderate
@@ -2245,9 +2245,9 @@ reset-token exposure та вимагає authenticated SMTP.
 
 ### Правила роботи із залежностями
 
-- Рекомендована відтворювана версія з `.nvmrc`: Node.js `24.22.2` LTS із npm `11.21.1`; CI та Docker встановлюють цю версію npm явно.
-- Підтримуваний діапазон: Node.js `>=24.22.2 <25` і npm `>=11.21.1 <12`; нові випуски Node.js 24 залишаються дозволеними.
-- Якщо після `nvm use` npm застарілий, виконайте `npm install -g npm@11.21.1`.
+- Рекомендована відтворювана версія з `.nvmrc`: Node.js `24.23.0` LTS із npm `11.21.3`; CI та Docker встановлюють цю версію npm явно.
+- Підтримуваний діапазон: Node.js `>=24.23.0 <25` і npm `>=11.21.3 <12`; нові випуски Node.js 24 залишаються дозволеними.
+- Якщо після `nvm use` npm застарілий, виконайте `npm install -g npm@11.21.3`.
 - Для встановлення після `pull`, `rebase` або checkout гілки використовуйте тільки `npm ci` окремо в `server` і `client`.
 - `npm install` використовуйте лише коли додаєте, видаляєте або оновлюєте залежність.
 - Якщо змінюється `package.json`, у той самий commit має потрапити відповідний `package-lock.json`.
@@ -2301,10 +2301,13 @@ workflow tokens have only `contents: read`, and checkout does not persist creden
 версіях для серверних та інструментальних ланцюжків. Невикористовуваний
 `@eslint/eslintrc` видалено: обидві частини проєкту використовують flat config.
 NestJS 12, TypeScript 7 і npm 12 не входять до цього оновлення.
-Відомий залишковий ризик: [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)
-має рівень low і стосується лише `deepmerge` у конфігурації Jest. Виправленого
-релізу наразі немає. Ця залежність не потрапляє до production; не передавайте
-недовірені конфігурації Jest. Поріг CI залишається `moderate`.
+У клієнтських і серверних інструментах `cross-spawn` оновлено до `7.1.2`.
+Серверний `glob` `14.0.7` також використовується в production через ExcelJS.
+Виправлення описано в [advisory для cross-spawn](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+та [advisory для glob](https://github.com/advisories/GHSA-qxr8-q827-836c).
+У Docker npm використовується під час збірки. У готовому серверному образі
+Node.js запускає API та демо-сид напряму. Так вбудовані в npm копії `glob`
+і `minimatch` залишаються в інструментах збірки.
 
 **English:** NestJS 11 uses the patched `multer` via `$multer` and
 the patched `body-parser` via an override until their parent packages
@@ -2312,16 +2315,19 @@ adopt the fixes. `glob` and `minimatch` are pinned to patched versions
 for server and tooling dependency chains. The unused `@eslint/eslintrc`
 was removed because both applications use flat config. This update does
 not migrate to NestJS 12, TypeScript 7, or npm 12.
-Known residual risk: [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)
-is a low-severity advisory for `deepmerge` in Jest configuration. No
-patched release is available yet. It is not a production dependency;
-do not pass untrusted Jest configuration. The CI threshold stays at `moderate`.
+Client and server tooling use `cross-spawn` `7.1.2`. The server also uses
+`glob` `14.0.7` in production through ExcelJS. The fixes are documented in the
+[cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and
+the [glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c).
+Docker uses npm during the build. In the final server image, Node.js runs the
+API and demo seed directly. This keeps npm’s bundled copies of `glob` and
+`minimatch` in the build tools.
 
 ### ExcelJS і бюджет frontend chunks / ExcelJS and frontend chunk budget
 
 **Українською:** ExcelJS `4.4.0` збережено для сумісності XLSX-форматування та
 наявних імпортів/експортів. Точкові overrides оновлюють його `fast-csv` до
-`5.0.8`, `unzipper` до `0.12.5`, а `glob`, зокрема для `archiver-utils`, до `14.0.3`.
+`5.0.8`, `unzipper` до `0.12.5`, а `glob`, зокрема для `archiver-utils`, до `14.0.7`.
 `test-exclude` `8.0.0` прибирає deprecated `glob` із coverage-інструментів.
 Це усуває ланцюжки `inflight`, `fstream`, старих `rimraf` / `glob` і
 `lodash.isequal` без зміни формату файлів. Archiver для ExcelJS залишається
@@ -2335,7 +2341,7 @@ lockfile, XLSX-стилі, Unicode, нейтралізацію формул, CSV
 
 **English:** ExcelJS `4.4.0` is retained to preserve XLSX formatting and existing
 imports/exports. Targeted overrides update its `fast-csv` to `5.0.8`, `unzipper`
-to `0.12.5`, and `glob`, including the `archiver-utils` chain, to `14.0.3`. `test-exclude`
+to `0.12.5`, and `glob`, including the `archiver-utils` chain, to `14.0.7`. `test-exclude`
 `8.0.0` removes deprecated `glob` from coverage tooling. This eliminates
 `inflight`, `fstream`, obsolete `rimraf` / `glob`, and `lodash.isequal` chains
 without changing file formats. ExcelJS retains compatible Archiver `5.x`:
